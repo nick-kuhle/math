@@ -1,0 +1,3 @@
+EXACT MATCH (odd primes) k=2..1024 vs chen_lists (<=2^20): ok=1023 fail=0 warn=0
+p=2 rule (2 is k-WSS iff 4|k) violations: 0 []
+VALIDATION PERFECT

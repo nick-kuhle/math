@@ -1,0 +1,16 @@
+{
+ "k": 627,
+ "dlo": 1481500000000000000,
+ "dhi": 1481500000100000000,
+ "rlo": 3.4,
+ "rhi": 64.0,
+ "d_scanned": 100000001,
+ "points": 17582417038,
+ "filtered": 17582417038,
+ "exact_tests": 0,
+ "hits": 0,
+ "wall_s": 699,
+ "task": "BENCH-seed",
+ "node": "server-0000",
+ "note": "campaign-scale benchmark; certified contiguous coverage"
+}

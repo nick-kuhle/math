@@ -1,0 +1,4 @@
+cubes/client/.state/
+cubes/results/work/
+*.o
+__pycache__/

@@ -1,0 +1,855 @@
+ON A QUESTION OF MORDELL
+ANDREW R. BOOKER AND ANDREW V. SUTHERLAND
+Abstract. We make several improvements to methods for ﬁnding integer solutions to x3 + y3 + z3 = k for
+small values of k. We implemented these improvements on Charity Engine’s global compute grid of 500,000
+volunteer PCs and found new representations for several values of k, including 3 and 42. This completes
+the search begun by Miller and Woollett in 1954 and resolves a challenge posed by Mordell in 1953.
+“I think the problem, to be quite honest with you, is that you’ve never
+actually known what the question is.” – Deep Thought
+1. Introduction
+Let k be an integer with k ⁄≡±4 (mod 9). Heath-Brown [HB92] has conjectured that there are inﬁnitely
+many triples (x,y,z) ∈ Z3 such that
+(1.1) x3 + y3 + z3 = k.
+Interest in this Diophantine equation goes back at least to Mordell [Mor53], who asked whether there are
+any solutions to (1.1) for k = 3 other than permutations of (1, 1, 1) and (4, 4,−5). The following year, Miller
+and Woollett [MW55] used the EDSAC at Cambridge to run the ﬁrst in a long line of computer searches
+attempting to answer Mordell’s question, and also expanded the search to all positive k≤ 100.
+In this paper we build on the approach of the ﬁrst author in [Boo19], and ﬁnd the following new solutions
+to (1.1):
+5699368212219623807203 + (−569936821113563493509)3 + (−472715493453327032)3 = 3,
+(−80538738812075974)3 + 804357581458175153 + 126021232973356313 = 42,
+(−385495523231271884)3 + 3833449755426394453 + 984225604676228143 = 165,
+1430757505050192226453 + (−143070303858622169975)3 + (−6941531883806363291)3 = 579,
+(−74924259395610397)3 + 720540896793533783 + 359619796153565033 = 906.
+In particular, we answer Mordell’s question and complete Miller and Woollett’s search by ﬁnding at least
+one solution to (1.1) for all k≤ 100 for which there are no local obstructions.
+The algorithm used in [Boo19] is a reﬁnement of an approach originally suggested in [HBLtR93], which
+is based on the following observation. Let us ﬁrst assume that |x|>|y|>|z| and deﬁne
+d := |x + y|.
+Then d is nonzero, and the solutions to (1.1) are precisely the triples (x,y,z) for which z is a cube root of k
+modulo d and the integer
+(1.2) ∆(d,z) := 3d(4|k−z3|−d3) is a perfect square.
+Solutions that do not satisfy |x| > |y| > |z| can be eﬃciently found by other means: after a suitable
+permutation either x = −y and z is a cube root of k, or y = z and we seek a solution to the Thue equation
+x3 + 2y3 = k, which can be easily handled. If |x|>|y|>|z| and we also assume |z|> √ k then we must have
+0 < d < α|z|, where α =
+3√ 2 − 1 ≈ 0.25992; see [Boo19, §2] for details. Solutions with |z|≤ √ k are easily
+found by solving x3 + y3 = k−z3 for each ﬁxed z with |z|≤ √ k.
+This leads to an algorithm that searches for solutions with |z|≤ B by enumerating positive integers
+d≤αB, and for each such d, determining the residue classes of all cube roots of k modulo d and searching
+the corresponding arithmetic progressions for values of z∈ [−B,B] that make ∆(d,z) a square. With suitable
+1
+arXiv:2007.01209v3  [math.NT]  2 Apr 2021
+optimizations, including sieving arithmetic progressions to quickly rule out integers that are not squares mod-
+ulo primes in a suitably chosen set, this leads to an algorithm that requires only O
+(
+B(log log B)(log log log B)
+)
+operations on integers in [0,B] for any ﬁxed value of k. An attractive feature of this algorithm is that it
+ﬁnds all solutions with min{|x|,|y|,|z|}≤B, even those for which max{|x|,|y|,|z|} may be much larger than
+B (note that this is the case in our solution for k = 3).
+This algorithm was used in [Boo19] to ﬁnd solutions for k = 33 and k = 795, leaving only the following
+eleven k≤ 1000 unresolved:
+(1.3) 42, 114, 165, 390, 579, 627, 633, 732, 906, 921, 975.
+The search in [Boo19] also ruled out any solutions for these k with min{|x|,|y|,|z|}≤ 1016.
+Here we make several improvements to this method in [Boo19] that allow us to ﬁnd a new solution for
+k = 3 as well as four of the outstanding k listed above.
+• Instead of a single parameter B bounding |z|≤B and 0 <d≤αB, we use independent bounds dmax
+on d and zmax on |z|, whose ratio we optimize via an analysis of the expected distribution of |z|/d;
+this typically leads to a zmax/dmax ratio that is 10 to 20 times larger than the ratio 1/α≈ 3.847332
+used in [Boo19].
+• Rather than explicitly representing a potentially large set of sieved arithmetic progressions containing
+candidate values of z for a given d, we implicitly represent them as intersections of arithmetic
+progressions modulo the prime power factors of d and auxiliary primes. This both improves the
+running time and reduces the memory footprint of the algorithm, allowing for much larger values of
+|z|.
+• We dynamically optimize the choice of auxiliary primes used for sieving based on the values of k and
+d; when d is much smaller than zmax this can reduce the number of candidate values of z by several
+orders of magnitude.
+• We exploit 3-adic and cubic reciprocity constraints for all k≡±3 (mod 9); for the values of k listed
+in (1.3) this reduces the average number of z we need to check for a given value of d by a factor of
+between 2 and 4 compared to the congruence constraints used in [Boo19], which did not use cubic
+reciprocity for k⁄= 3.
+Along the way we compute to high precision the expected density of solutions to (1.1) conjectured by Heath-
+Brown [HB92], and compare it with the numerical data compiled by Huisman [Hui16] for k ∈ [3, 1000] and
+max{|x|,|y|,|z|}≤ 1015. The data strongly support Heath-Brown’s conjecture that (1.1) has inﬁnitely many
+solutions for all k⁄≡±4 (mod 9).
+Acknowledgments. We are extremely grateful to Charity Engine for providing the computational resources
+used for this project, and in particular to Mark McAndrew, Matthew Blumberg, and Rytis Slatkeviˇcius, who
+were responsible for running these computations on the Charity Engine compute grid.
+We thank Roger Heath-Brown for several stimulating discussions; in particular, his conversation with
+Booker in the Nettle and Rye on 27 February 2019 informed the analysis presented in Section 4.
+Sutherland also acknowledges the support of the Simons Foundation (award 550033).
+2. Density computations
+In this section we study Heath-Brown’s conjecture in detail. In particular, we explain how to compute
+the conjectured density of solutions to high precision and compare the results with available numerical data.
+We further study the densities of divisors d|z3 −k and arithmetic progressions z (mod d) that occur in our
+algorithm, which informs the choice of parameters used in our computations.
+Let k be a cubefree integer with k≥ 3 and k⁄≡±4 (mod 9). Deﬁne K = Q(
+3√ k) and F = Q(√−3), and
+let oK and oF be their respective rings of integers. We have oF = Z[ζ6], where ζ6 = 1+√−3 2 is a generator of
+the unit group o× F . Also, Disc(F ) = −3 and Disc(K) = −3f2, where, by [Har17, Lemma 2.1],
+f =
+(∏
+p|k
+p
+)
+·
+{
+1 if k≡±1 (mod 9),
+3 otherwise.
+2
+We deﬁne two modular forms related to F and K. First, let f1 be the modular form of weight 1 and level
+| Disc(K)| such that ζK(s) = ζ(s)L(s,f1). It follows from the ramiﬁcation description in [Har17, §2.1] that
+rational primes p decompose into prime ideals of oK as follows (subscripts denote inertia degrees):
+poK =
+
+
+
+p1p2 if p≡ 2 (mod 3) and p ∤ k,
+p1p′ 1p′′ 1 if p≡ 1 (mod 3) and p ∤ k and k is a cube modulo p,
+p3 if p≡ 1 (mod 3) and p ∤ k and k is not a cube modulo p,
+p2 1p′ 1 if p = 3 and k≡±1 (mod 9),
+p3 1 otherwise.
+From this data we ﬁnd that the local Euler factor of L(s,f1) at p is
+Lp(s,f1) = 1
+1 −cp(k)p−s +
+(
+Disc(K)
+p
+)
+p−2s
+,
+where
+cp(k) :=
+
+
+
+2 if p ∤ k, p≡ 1 (mod 3) and k(p−1)/3 ≡ 1 (mod p),
+−1 if p ∤ k, p≡ 1 (mod 3) and k(p−1)/3 ⁄≡ 1 (mod p),
+1 if p = 3 and k≡±1 (mod 9),
+0 otherwise.
+Now let σ : F → C be the unique embedding for which we have ℑσ(√−3) > 0. Let χf : (oF/3oF )×→
+C× be the character deﬁned by χf(ζ6 + 3oF ) = σ(ζ−1 6 ), and deﬁne χ∞(z) := σ(z)/|σ(z)|. Let χ be the
+Gr¨ossencharakter of F deﬁned by
+χ(αoF ) :=
+{
+χ∞(α)χf(α + 3oF ) if α∈ oF \√−3oF,
+0 if α∈√−3oF.
+By automorphic induction, there is a holomorphic newform f2 of weight 2 and level | Disc(F )|N(3oF ) = 27
+such that L(s,f2) = L(s− 1 2 ,χ).
+Given a prime p≡ 1 (mod 3), let ap denote the unique integer for which ap ≡ 1 (mod 3) and 4p = a2 p+27b2
+for some b∈ Z>0. Let α = ap +3b√−3 2 and p = αoF , so that poF = pp. We have
+α + 1 = ap + 2 + 3b√−3 2 = 3 (ap +2 3 + b√−3 2 ) ∈ 3oF,
+so χf(α) = χf(−1) = −1. Thus, χ(p) = −σ(α)√p and χ(p) = −σ(α)√p , so the Euler factor of L(s,f2) at p (in its
+arithmetic normalization) is
+1
+(1 −χ(p)p
+1
+2 −s)(1 −χ(p)p 1 2 −s) = 1 1 + app−s + p1−2s.
+For a prime p ≡ 2 (mod 3), we have χ(poF ) = χ∞(p)χf(p) = χf(−1) = −1, so the corresponding Euler
+factor is
+1
+1 −χ(poF )N(poF )
+1
+2 −s = 1 1 + p1−2s.
+Finally, χ(√−3) = 0, so the Euler factor at p = 3 is 1.
+In summary, if we extend the deﬁnition of ap so that ap = 0 for p⁄≡ 1 (mod 3), then the Euler factor of
+L(s,f2) at p is
+Lp(s,f2) = 1
+1 + app−s +
+(
+9
+p
+)
+p1−2s
+.
+3
+2.1. Solution density. Deﬁne
+σp := lim e→∞
+#{(x,y,z) (mod pe) : x3 + y3 + z3 ≡k (mod pe)}
+p2e .
+Then, as calculated by Heath-Brown [HB92], we have
+σp =
+
+
+
+1 + 3cp (k) p − ap p2 if p ∤ 3k,
+1 + (p−1)ap −1 p2 if p|k and p⁄= 3,
+1
+3 #{(x,y,z) (mod 3) : x3 + y3 + z3 ≡k (mod 9)} if p = 3.
+Now let h: R3 → R≥0 be a height function, by which we mean a function that is continuous, symmetric
+in its inputs, and satisﬁes
+• h(x,y,z) > 0 when x3 + y3 + z3 = 0 and xyz⁄= 0,
+• h(λx,λy,λz) = |λ|h(x,y,z) for any λ∈ R×.
+The real density of solutions to x3 + y3 + z3 = 0 with height in the interval H := [H1,H2] can then be
+computed as follows.
+For ε> 0 deﬁne
+S(ε) := { (x,y,z) ∈ R3 : h(x,y,z) ∈H, |x3 + y3 + z3|≤ε } ,
+T (ε) := { (x,y,z) ∈ R3 : x≥y≥z≥ 0, h(x,−y,−z) ∈H, |x3 −y3 −z3|≤ε } ,
+so that vol(S(ε))/ vol(T (ε)) → 12 as ε→ 0+. We may then compute
+(2.1)
+lim
+ε→0+
+(2ε)−1 vol(S(ε)) = 12 lim
+ε→0+
+(2ε)−1 vol(T (ε))
+= 12
+∫ ∞
+0
+∫ ∞
+z
+1h( 3√ y3 +z3 ,−y,−z)∈H dy 3(y3 + z3)2/3 dz
+= 4
+∫ ∞
+0
+∫ ∞
+1
+1zh( 3√ t3 +1,−t,−1)∈H dt (t3 + 1)2/3 dz z
+= 4
+∫ ∞
+1
+∫ H2 /h( 3√ t3 +1,−t,−1)
+H1 /h( 3√ t3 +1,−t,−1)
+dz
+z
+dt
+(t3 + 1)2/3 = σ∞ log H2 H1 ,
+where σ∞ = 4
+∫∞
+1 (t3 + 1)−2/3 dt = 2 3 Γ( 1 3 )2 Γ( 2 3 ) .
+Heath-Brown conjectures that the number n(B) of solutions to (1.1), up to permutation, satisfying
+max{|x|,|y|,|z|}≤B is asymptotic to
+e(B) := ρsol log B as B →∞, where ρsol := 1 6 σ∞ ∏
+p
+σp.
+As shown above, the real density does not depend on the precise choice of the height function h. We thus
+conjecture that the same asymptotic density applies to the solutions satisfying h(x,y,z) ≤B for any similar
+choice of h, including, for example,
+min{|x|,|y|,|z|}, |xyz|
+1
+3 , and d = min{|x + y|,|x + z|,|y + z|}.
+Let us now deﬁne
+rp := σp Lp(1,f1)3Lp(2,f2)Lp(2,f1)−6ζp(2)−6Lp(2, ( · 3 ))−3 ,
+where
+ζp(s) = 1 1 −p−s and Lp(s, ( · 3 )) = 1 1 − (p 3 ) p−s.
+A straightforward calculation shows that
+rp = 1 − 3apcp(k) + O(1) p3 .
+4
+Since −apcp(k) is the coeﬃcient of p−s in the Rankin–Selberg L-function L(s,f1 ⊠ f2), we expect square-root
+cancellation in the product ∏ prp. Under the generalized Riemann hypothesis (GRH), for large X we have
+(2.2)
+∏
+p
+σp =
+(
+1 + O(X−2 log X) ) L(1,f1)3L(2,f2)L(2,f1)−6ζ(2)−6L(2, ( · 3 ))−3 ∏
+p≤X
+rp.
+Applying (2.2) with X = 109 allows us to compute the solution densities ρsol to roughly 18 digits of
+precision for all cubefree k≤ 1000. To evaluate the L-functions, we used the extensive functionality available
+for that purpose in PARI/GP [Par19]. Since our goal is merely to gather some statistics, we content ourselves
+with a heuristic estimate of the error in this computation, although it could be rigorously certiﬁed with more
+work. Some examples are shown in Table 1.
+B = 105 B = 1010 B = 1015
+k ρsol ⌈exp(1/ρsol)⌉ e(B) n(B) e(B) n(B) e(B) n(B)
+858 0.028504 1723846985902459 0.328 1 0.656 2 0.984 2
+276 0.031854 43031002119138 0.367 1 0.733 1 1.100 2
+390 0.032935 15358736844736 0.379 0 0.758 0 1.138 0
+516 0.033062 13665771588173 0.381 0 0.761 1 1.142 1
+663 0.033196 12097471969974 0.382 0 0.764 1 1.147 1
+975 0.038722 164297126902 0.446 0 0.892 0 1.337 0
+165 0.039636 90602378809 0.456 0 0.913 0 1.369 0
+555 0.042706 14770444441 0.492 1 0.983 2 1.475 2
+921 0.044142 6895540744 0.508 0 1.016 0 1.525 0
+348 0.044632 5378175303 0.514 2 1.028 2 1.542 3
+906 0.049745 537442063 0.573 0 1.145 0 1.718 0
+579 0.050838 348939959 0.585 0 1.171 0 1.756 0
+114 0.058459 26853609 0.673 0 1.346 0 2.019 0
+3 0.061052 12985612 0.703 2 1.406 2 2.109 2
+732 0.063137 7561540 0.727 0 1.454 0 2.181 0
+633 0.079660 283059 0.917 0 1.834 0 2.751 0
+33 0.088833 77422 1.023 0 2.045 0 3.068 0
+795 0.089491 71273 1.030 0 2.061 0 3.091 0
+42 0.113449 6732 1.306 0 2.612 0 3.918 0
+627 0.129565 2249 1.492 0 2.983 0 4.475 0
+Table 1. Selected ρsol and ⌈exp(1/ρsol)⌉ = min{B ∈ Z : e(B) ≥ 1} values for k ≤ 1000,
+including the ten smallest ρsol and all k with n(1015) = 0.
+We compared Huisman’s data set to an average form of Heath-Brown’s conjecture as follows. For an
+integer K ≥ 3, deﬁne
+NK(B) := #{(k,x,y,z) ∈ Z4 : x3 + y3 + z3 = k cubefree, 3 ≤k≤K, |z|≤|y|≤|x|≤B}
+and
+ρK :=
+∑
+k∈Z∩[3,K]
+k cubefree
+ρsol(k).
+Then Heath-Brown’s conjecture implies that for ﬁxed K, we have NK(B) ∼ ρK log B as B →∞. The
+plot in Figure 1 compares N1000(B) for B ∈ [107.5, 1015], computed from Huisman’s data [Hui16], with
+ρ1000 log B + C, where ρ1000 ≈ 363.869 and C ≈−679.4 was chosen to minimize the mean square diﬀerence.
+Out of 6256 points, the two plots never diﬀer by more than 42, which gives strong evidence for Heath-Brown’s
+conjecture, at least on average over k.
+5
+108 109 1010 1011 1012 1013 1014 1015
+5,000
+6,000
+7,000
+8,000
+9,000
+10,000
+11,000
+12,000
+Figure 1. Scatter plot of N1000(B) as a function of B ∈ [107.5, 1015] based on Huisman’s
+dataset [Hui16], compared to the line ρ1000 log B + C.
+2.2. Divisor and arithmetic progression densities. In this section we assume that k≡±3 (mod 9) and
+derive estimates for the density of arithmetic progressions arising from cube roots of k modulo d. Deﬁne
+δd :=
+{
+1 if ∃z∈ Z s.t. z3 ≡k (mod d) and ordp(d) ∈{0, ordp(k/3)}∀p|k,
+0 otherwise,
+and
+F (s) :=
+∞∑
+d=1
+δd
+ds.
+As shown in [Boo19], any d arising from a solution to (1.1) must satisfy δd = 1, and we only consider such
+d in our algorithm.
+For p ∤ k and e> 0, we have δpe =
+cp (k)+2−( p 3 )
+3 , so that F (s) = ∏ pFp(s), where
+Fp(s) :=
+
+
+
+(
+1 −
+cp (k)+2−( p 3 )
+3ps
+)−1
+if p ∤ k,
+1 + p− ordp (k)s if p| k 3 ,
+1 if p = 3.
+For p ∤ k, the local factor Fp (s)3 Lp (s,( · 3 )) ζp (s)2 Lp (s,f1 ) is 1 + O(p−3s). Therefore, F (s)3 has meromorphic continuation to
+ℜ(s) > 1 3 , with a pole of order 2 at s = 1 and no other poles in the region {s∈ C : ℜ(s) ≥ 1}. By [Kat15,
+Theorem 3.1], it follows that
+∑
+d≤dmax
+δd ∼ρdiv
+dmax
+3√log dmax as dmax →∞, where ρdiv :=
+(
+lims→1 F (s)3(s− 1)2) 1 3
+Γ( 2 3 ) .
+6
+In turn, we have
+lim
+s→1
+F (s)3(s− 1)2 = ( 1 + O(X−2) ) L(1,f1) L(1, ( · 3 )) ∏ p≤X Fp(1)3Lp(1, ( · 3 )) ζp(1)2Lp(1,f1) .
+Let us now deﬁne
+G(s) :=
+∞∑
+d=1
+δdrd(k)
+ds , where rd(k) = #{z (mod d) : z3 ≡k (mod d)}.
+Then G(s) = ∏ pGp(s), where
+Gp(s) :=
+
+
+
+1 + 1+cp (k) ps −1 if p ∤ k,
+1 + p(1−s) ordp (k)−1 if p| k 3 ,
+1 if p = 3.
+For p ∤ k we have Gp (s)Lp (2s,f1 )ζp (2s) Lp (s,f1 )ζp (s) = 1 + O(p−3s). Therefore,
+∑
+d≤dmax
+δdrd(k) ∼ρapdmax as dmax →∞, where ρap := lim s→1 G(s)(s− 1).
+In turn, we have
+ρap =
+(
+1 + O(X−2) ) L(1,f1) L(2,f1)ζ(2) ∏ p≤X Gp(1)Lp(2,f1)ζp(2) Lp(1,f1)ζp(1) .
+Table 2 lists estimates ρapdmax for the number πap(dmax) of arithmetic progressions modulo d ≤ dmax,
+as well as estimates ρdivdmax/ 3√log dmax for the number πdiv(dmax) of admissible d ≤ dmax, along with the
+ratios of these quantities.
+k ρapdmax πap(dmax) ρdiv dmax 3√log dmax πdiv(dmax) ρap 3√log dmax ρdiv πap (dmax ) πdiv (dmax )
+3 476709085641 476709082386 221480415360 222316170600 2.152 2.144
+42 439262042312 439262055314 194525166395 195043114314 2.258 2.252
+114 346031225026 346031232985 169944552313 169697769695 2.036 2.039
+165 398768628911 398768635237 201820401130 201648107384 1.976 1.978
+390 361424697190 361424750258 170411108873 170119932464 2.121 2.125
+579 467532879762 467532936236 220746986113 221627128720 2.118 2.110
+627 544308148137 544308117802 238234806279 240026258762 2.285 2.268
+633 510771397972 510771391669 227368579096 228697959163 2.246 2.233
+732 396862883895 396862943789 145013347786 145167910326 2.737 2.734
+906 353110285004 353110236539 166128603588 165813813631 2.126 2.130
+921 420143131383 420143101621 212693499876 212924474063 1.975 1.973
+975 461977372770 461977396756 194140103965 194481735572 2.380 2.375
+Table 2. Comparison of estimated and actual counts of arithmetic progressions modulo
+d≤dmax = 1012 for various k of interest.
+Remark 2.1. The average number of arithmetic progressions modulo d≤dmax listed in Table 2 is strikingly
+small. Even for dmax = 1024, which is well beyond the feasible range, the average is around 3 and never
+above 3.5 for any of the listed k.
+Remark 2.2. For any ﬁxed choice of the ratio R = zmax/dmax, the total running time of our algorithm is
+roughly proportional to ρapdmax. The constant of proportionality can be estimated by running the algorithm
+on a suitable sample of d≤dmax. These estimates allow us to eﬃciently manage resource allocation in large
+distributed computations; see Section 5 for details.
+7
+3. Cubic reciprocity
+In [Cas85], Cassels used cubic reciprocity to prove that whenever x,y,z ∈ Z satisfy x3 + y3 + z3 = 3 we
+must have x≡y≡z (mod 9). For ﬁxed d = |x+y| it follows that z is determined modulo 81. Colliot-Th´el`ene
+and Wittenberg [CTW12] later recast this phenomenon in terms of Brauer–Manin obstructions, and showed
+that for any k, the solutions to (1.1) are always forbidden for some residue classes globally but not locally.1
+In this section we extend Cassels’ analysis to all cubefree k ≡±3 (mod 9), and derive constraints on the
+residue class of z (mod q) for a certain modulus q | 27k. We assume throughout that k ≡ 3ϵ (mod 9) for a
+ﬁxed ϵ∈{±1}.
+Given α,β ∈ oF with β /∈√−3oF , let ( α β ) 3 be the cubic residue symbol, as deﬁned in [IR90, Ch. 9 and
+14]. Put ζ3 = −1+√−3 2 ∈ oF . For integers x,y satisfying x≡y≡ϵ (mod 3), deﬁne
+χk(x,y) := ζϵ(y−x)/3 3
+(ζ3x + ζ−1 3 y
+k/3
+)
+3
+.
+Note that χk(x,y) depends only on the residue classes of x,y (mod 3k).
+Deﬁnition 3.1. We say that a pair (d,z) ∈ Z2 is admissible if there exist x,y ∈ Z satisfying the following
+conditions:
+(1) x + y≡−ϵ
+(d
+3
+)
+d (mod 27k);
+(2) x3 + y3 + z3 ≡k (mod 81k);
+(3) {χk(x,y),χk(x,z),χk(y,z)}⊆{0, 1}.
+Note that this deﬁnition depends only on the residue classes of d,z (mod 27k).
+Lemma 3.2. Let (x,y,z) ∈ Z3 be a solution to (1.1), and let d := |x + y|. Then (d,z) is admissible.
+Proof. Since every cube is congruent to 0 or ±1 (mod 9), we have x≡y ≡z ≡ϵ (mod 3), so that x + y ≡
+−ϵ≡−ϵ
+(d
+3
+)
+d (mod 3). As d = |x + y|, it follows that x + y = −ϵ
+(d
+3
+)
+d, so condition (1) of the deﬁnition is
+satisﬁed. Condition (2) then follows directly from (1.1).
+Now let
+γ := ϵ(ζ3x + ζ−1 3 y) = −ϵy + ϵ(x−y)ζ3.
+By [IR90, Ch. 9, Ex. 19], we have
+χk(x,y) = ζϵ(y−x)/3 3
+(ζ3x + ζ−1 3 y
+k/3
+)
+3
+=
+( 3
+γ
+)
+3
+( ϵγ
+k/3
+)
+3
+=
+(−3ϵ
+γ
+)
+3
+( γ
+−ϵk/3
+)
+3
+,
+where the last equality follows from the fact that (α/β)3 depends only on the ideal βoF and (±ϵ/β)3 =
+((±ϵ)3/β)3 = 1. By cubic reciprocity [IR90, Ch. 14, Theorem 1], this equals (−3ϵ
+γ
+)
+3
+(−ϵk/3
+γ
+)
+3
+=
+(k
+γ
+)
+3
+.
+Noting that x3 + y3 = (x + y)γγ, we have k≡z3 (mod γoF ), whence
+χk(x,y) =
+(z3
+γ
+)
+3
+∈{0, 1},
+and by symmetry, we also have χk(x,z),χk(y,z) ∈{0, 1}; thus condition (3) holds as well. □
+Lemma 3.3. Let
+q := 27k
+∏
+p|k
+ordp (k)=2
+p=2 or cp (2)=−1
+p−1 ,
+and let d,z,z′∈ Z satisfy z′≡z (mod q). Then (d,z) is admissible iﬀ (d,z′) is admissible.
+1Thus strong approximation fails for (1.1), but this is never enough to forbid the existence of integer solutions outright, so
+there is no Brauer–Manin obstruction.
+8
+Proof. Suppose that (d,z) is admissible. Let p be a prime divisor of 27k/q, and consider z′≡z (mod 27k/p).
+By the Chinese remainder theorem it suﬃces to show that (d,z′) is admissible in this case.
+Set a = (z′−z)/p, so that z′ = z + ap. Let x,y be integers satisfying the conditions in Deﬁnition 3.1,
+and let x′ = x + bp, y′ = y−bp for some b∈ 27kp−2Z. Then
+(x′)3 + (y′)3 + (z′)3 ≡x3 + y3 + z3 + 3p[az2 + b(x2 −y2)] ≡ 3p[az2 + b(x2 −y2)] (mod p2).
+If p | (x2 −y2) and p ∤ (x + y) then we have x ≡ y (mod p), p > 2 and p ∤ x, which means that
+2x3 + z3 ≡ 0 (mod p) and 2 ≡ (−z/x)3 (mod p) is a cubic residue mod p. But p > 2 implies cp(2) = −1,
+meaning p≡ 1 (mod 3) and 2(p−1)/3 ⁄≡ 1 (mod p), so 2 cannot be a cubic residue mod p and we must have
+p ∤ (x2 −y2) or p| (x + y).
+If p ∤ (x2 −y2) then we may choose b so that b(x2 −y2) ≡−az2 (mod p), while if p | (x + y) then p | z
+and any choice of b suﬃces. It follows that
+(x′)3 + (y′)3 + (z′)3 ≡k (mod 81k).
+Moreover, we have χk(x′,y′) = χk(x,y), χk(x′,z′) = χk(x,z) and χk(y′,z′) = χk(y,z), by inspection. Thus
+(d,z′) is admissible, as desired. □
+Thus, the deﬁnition of admissibility factors through Z/27kZ × Z/qZ.
+Example 3.4. The following table shows the ratio∑
+d (mod 27k) #{z (mod q) : (d,z) is admissible} ∑
+d (mod 27k) #{z (mod q) : ∃x (mod q) s.t. x3 + (d−x)3 + z3 ≡k (mod 3q)},
+which is the average density of admissible residues z (mod q) among all locally permitted residues, for a few
+k of interest:
+k 3 33 42 114 633
+density 0.250 0.590 0.970 0.962 0.585
+Although the improvement is modest for some k, those cases still beneﬁt from imposing local constraints
+mod q, some of which were not used in [Boo19]; in particular, passing from mod 9 solutions to mod 81
+solutions reduces the density by a factor of 4/9.
+3.1. Algorithm. Let k≡ 3ϵ (mod 9) be a positive integer, and for each positive integer m, let
+C(m) := {z + mZ : z3 ≡k (mod m)}⊆ Z/mZ
+denote the set of cube roots of k modulo m. Let P be the set of primes p ∤ k for which #C(p) > 0; for p∈P
+we then have #C(p) = 3 if p≡ 1 (mod 3) and #C(p) = 1 otherwise.
+Let A be a set of small auxiliary primes p ∤ k whose product exceeds dmaxzmax; in practical computations
+we may take A to be the primes p < 256 not dividing k. Let s := ϵ (d 3 ) , so that any solution to (1.1) with
+d = |x + y| has sgn z = s, and for positive integers d and primes p ∤ dk deﬁne
+Sd(p) :=
+{
+{z + pZ : 3d(4s(z3 −k) −d3) ≡ □ (mod p)} if p> 2,
+{k + d + 2Z} if p = 2.
+Finally, let c1 >c0 > 1 and c2 > 1 denote integers that we will choose to optimize performance (typically
+c0 ≈ 4, c1 ≈ 50, and c2 ≈ 6), and let q be the divisor of 27k deﬁned in Lemma 3.3.
+Algorithm 3.5. Given k,dmax,zmax ∈ Z>0 with k ≡ 3ϵ (mod 9), enumerate all pairs (d,z) ∈ Z2 for which
+there exist (x,y,z) ∈ Z3 satisfying (1.1) with |x| > |y| > |z|, √ k < |z|≤ zmax, and |x + y| = d ≤ dmax as
+follows:
+Recursively enumerate all positive integers d0 = pe1 1 ···pen n ≤dmax, where p1 >···>pn are primes in P and
+ei ∈ Z>0. For each such d0 do the following:
+1. For each positive divisor d1 of k/3 with gcd(d1,k/d1) = 1, set d := d0d1 and let Ad(q) be the set of z + qZ
+for which (d,z) is admissible.
+2. Set a := 1, and if c1qd0 <zmax then order the p ∤ d in A by log #Sd(p)/ log p, and while c0qd0pa<zmax
+replace a by pa, where p is the next prime in the ordering.
+9
+3. Let b be the product of c2 primes p ∈ A not dividing da, chosen either using the ordering computed in
+the previous step or a ﬁxed order.
+4. Set m := d0qa, and let Z(m) be the subset of Z/mZ that is identiﬁed with
+C(pe1 1 ) ×···×C(pen n ) ×Ad(q) × ∏
+p|a
+Sd(p)
+via the Chinese remainder theorem. Let
+Z(m,s,zmax) := {z∈ Z : z + mZ ∈Z(m), sgn z = s, and |z|≤zmax}.
+For each z∈Z(m,s,zmax), if z + pZ lies in Sd(p) for all p|b, check if ∆(d,z) is square, and if so output
+the pair (d,z).
+Remarks 3.6. The following remarks apply to the implementation of Algorithm 3.5.
+• The algorithm can be easily parallelized by restricting the range of p1 and, for very small values of
+p1, ﬁxing p1 and restricting the range of p2.
+• The recursive enumeration of d0 = pen 1 ···pen n ensures that typically only the value of pen n changes
+from one d0 to the next, allowing the product C(pe1 1 ) ×···×C(pen n ) to be updated incrementally
+rather than recomputed for each d0.
+• The sets C(pe) are precomputed for p≤√dmax, as are the sets Ad(q) for each d∈{1,...q− 1} not
+divisible by 3, and the sets Sd(p) for each p∈A and d∈{1,...,p− 1}. This allows the sets Z(m)
+to be eﬃciently enumerated using an explicit form of the Chinese remainder theorem that requires
+very little space. We shall refer to this procedure as CRT enumeration.
+• For p ∈ A the precomputed sets Sd(p) for d ∈{1,...,p− 1} are also stored as bitmaps, as are
+Cartesian products of pairs of these sets and certain triples; this facilitates testing whether z + pZ
+lies in Sd(p) for p|b.
+Example 3.7. For k = 33 and d = 5 we have C(d) = {2} and sgn z = +1. For zmax = 1016 this leaves 2×1015
+candidate pairs (5,z) to check. We have #Ad(q) = 14 with q = 891, which reduces this to approximately
+3.143 × 1013 candidate pairs. The table below shows the beneﬁt of including additional primes p|a.
+p|a #Sd(p) #Z(m) m #Z(m,s,zmax)
+– – 14 4455 3.143 × 1013
+2 1 14 8910 1.571 × 1013
+7 1 14 62370 2.245 × 1012
+13 3 42 810810 5.180 × 1011
+17 9 378 13783770 2.742 × 1011
+23 12 4536 317026710 1.431 × 1011
+29 15 68040 9193774590 7.401 × 1010
+43 19 1292760 395332307370 3.270 × 1010
+67 27 34904520 26487264593790 1.318 × 1010
+103 43 1500894360 2728188253160370 5.501 × 109
+The net gain is a factor of more than 363541 over the na¨ıve approach; we gain a factor of about 63 from
+cubic reciprocity and local constraints mod q, and a factor of about 5712 from the p|a. In general, including
+auxiliary p | a ensures that the number of (d,z) we need to consider for small values of d is a negligible
+proportion of the total computation.
+Remark 3.8. With CRT enumeration, we avoid the need to store the sets Z(m), analogs of which were
+explicitly constructed in [Boo19]. This greatly reduces the memory required when d is small. In this way,
+we no longer rely on computations of integral points on the elliptic curve deﬁned by (1.2) to rule out very
+small values of d. Nevertheless, we note that one can improve the integral point search carried out in
+[Boo19], using a trick of Bremner [Bre95] to pass to a 3-isogenous curve. Using this approach we were able
+to unconditionally rule out any solutions to (1.1) with d≤ 100 for the k listed in (1.3), and with d≤ 20, 000
+assuming the GRH. It is thus now possible to certify under GRH Bremner’s heuristic search of the same
+region in 1995.
+10
+4. Heuristics
+In this section we present a heuristic analysis of the distribution of solutions to (1.1) for a ﬁxed k. We
+then use this to optimize the choice of the ratio R := zmax/dmax.
+From (2.1) we see that on V = {(x,y,z) ∈ R3 : x3 + y3 + z3 = 0, |x|≥|y|≥|z|}, the proportion of the
+real density contributed by points satisfying y/z∈ [t1,t2] is
+(4.1) 4σ−1 ∞
+∫ t2
+t1
+dt
+(t3 + 1)2/3 .
+Given a large solution (x,y,z) ∈ Z3 to x3 + y3 + z3 = k, with |x| ≥ |y| ≥ |z|, the projective point
+[x : y : z] ∈ P2(R) lies close to the Fermat curve x3 + y3 + z3 = 0. We conjecture that for ﬁxed k, the
+ratios y/z are distributed as above: the proportion of points (ordered by any height function as in §2.1) with
+y/z∈ [t1,t2] should converge to the quantity in (4.1).
+Let us assume that this is the case and work out the distribution of r := − z x+y for (x,y,z) ∈V . We have
+−y x = 2r3 + 1 − √ 12r3 − 3 2(r3 − 1) and − z x = r( √ 12r3 − 3 − 3) 2(r3 − 1) ,
+so that
+t := y z =
+√
+12r3 − 3 − 3
+6r and (t3 + 1)−2/3 dt dr =
+√
+3
+4r3 − 1.
+Hence, for any R≥α−1 we have
+Pr[r≤R] = 1 − Pr[r>R] = 1 − 4σ−1 ∞
+∫ ∞
+R
+√
+3
+4r3 − 1 dr = 1 −cK(R),
+where c = 4
+√
+3σ−1 ∞ = 6 √ 3 Γ(2/3) Γ(1/3)2 = 1.96084321968938583 ... and
+K(R) :=
+∫ ∞
+R
+dr√
+4r3 − 1 = R−1/2
+∞∑
+j=0
+(j− 1 2
+j
+)
+1 + 6j (4R3)−j.
+Thus, the values of 1 −cK(r) should be uniformly distributed on [0, 1]. To test this hypothesis, we
+plotted the cumulative distribution of 1 −cK(−z/(x + y)) over the points of the Huisman data set with
+107.5 <|x|≤ 1015 versus that of a uniform random variable; see Figure 2.
+Example 4.1. For our solution to x3 + y3 + z3 = 3 we have
+r≈ 4.36 × 106 and cK(r) ≈ 9.39 × 10−4,
+so this solution was an approximately 1-in-1000 event. This is also reﬂected by the fact that the solution is
+highly skewed, with |x| and |y| both much larger than |z|.
+We use this analysis to optimize the choice of R = zmax/dmax as follows. We assume that a given divisor
+d∈ Z>0 occurs with probability κd/d, where κd is an arithmetic factor (depending on k) encoding the local
+solubility, in such a way that
+∑
+d≤x
+κd = ρx + O(x/ log2 x), for some constant ρ> 0.
+By partial summation it follows that there exists C such that
+∑
+d≤x
+κd
+d = ρ log x + C + o(1) and
+∑
+d≤x
+κdf(d) = (ρ + o(1))
+∫ x
+0
+f(u) du as x→∞,
+for any monotonically decreasing function f satisfying f(u) ≍u−s for some s∈ (0, 1). In turn, we expect to
+ﬁnd z in a ﬁxed arithmetic progression modulo d≤dmax with probability
+Pr[|z|≤zmax |d ﬁxed] = Pr[r≤zmax/d] = 1 −cK(zmax/d).
+11
+0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 10
+0.2
+0.4
+0.6
+0.8
+1
+Figure 2. Cumulative distribution of 1 −cK(−z/(x + y)) over solutions (x,y,z) in the
+Huisman data set with max{|x|,|y|,|z|}∈ [107.5, 1015], versus a uniform random variable.
+Hence, the number of solutions that we expect to ﬁnd is
+∑
+d≤dmax
+κd
+d
+(
+1 −cK
+(zmax
+d
+))
+= ρ log dmax + C + o(1) − (ρ + o(1))c
+∫ dmax
+0
+K
+(zmax
+u
+)du
+u
+= ρ log dmax + C−ρc
+∫ ∞
+zmax /dmax
+K(r)dr r + o(1).
+Taking dmax = αzmax recovers Heath-Brown’s conjecture, provided that ρ = ρsol.
+Next, suppose that the total running time is T (dmax,zmax), and let Td and Tz denote its partial derivatives.
+Let dmax be deﬁned implicitly in terms of R = zmax/dmax so that (dmax,zmax) remains on a level set for T ,
+meaning that
+T (dmax,Rdmax) = constant.
+Diﬀerentiating with respect to R, we have
+Td(dmax,Rdmax)∂dmax ∂R + Tz(dmax,Rdmax) ( dmax + R∂dmax ∂R ) = 0.
+We seek to maximize the expected solution count, which to leading order is
+ρ log dmax + C−ρc
+∫ ∞
+R
+K(r)dr r .
+Diﬀerentiating with respect to R, this gives
+ρ
+dmax
+∂dmax
+∂R + ρcK(R) R = 0,
+so that ∂dmax ∂R = −cdmaxK(R)/R. Substituting this into the above, we obtain
+Td(dmax,Rdmax)
+Tz(dmax,Rdmax) = R
+( 1
+cK(R) − 1
+)
+≈c−1R3/2
+(
+1 − 1 56R3
+)
+−R =: CR.
+12
+In Table 3 we show computed Td/Tz ratios for k = 3 and various values of R and dmax. For a given dmax
+we wish to choose R so that Td/Tz ≈ CR. It is diﬃcult to measure Td/Tz precisely; it is the ratio of two
+small numbers, and this ratio is easily inﬂuenced by small diﬀerences in timings when running computations
+on diﬀerent hardware. To compute the values below we used a single hardware platform and took medians
+of ﬁve runs to compute each row.
+From Table 3 we can see that for k = 3 and dmax ≥ 235 the optimal choice of R is greater than 32, and
+for dmax ≥ 250 it is greater than 64. For other values of k the pattern is similar although the Td/Tz vary
+slightly; this is to be expected given the varying beneﬁt of cubic reciprocity constraints.
+R dmax zmax Td Tz Td/Tz CR
+32 235 240 2.804 × 10−08 2.359 × 10−10 118.9 60.3
+32 240 245 2.738 × 10−08 2.247 × 10−10 121.8 60.3
+32 245 250 2.922 × 10−08 2.175 × 10−10 134.4 60.3
+32 250 255 3.113 × 10−08 2.150 × 10−10 144.8 60.3
+32 255 260 3.678 × 10−08 2.100 × 10−10 175.2 60.3
+64 235 241 3.140 × 10−08 1.813 × 10−10 173.2 197.1
+64 240 246 2.771 × 10−08 1.730 × 10−10 160.2 197.1
+64 245 251 3.112 × 10−08 1.613 × 10−10 192.9 197.1
+64 250 256 3.187 × 10−08 1.506 × 10−10 211.6 197.1
+64 255 261 3.862 × 10−08 1.612 × 10−10 239.6 197.1
+128 235 242 3.749 × 10−08 1.238 × 10−10 302.8 618.5
+128 240 247 3.407 × 10−08 1.216 × 10−10 280.2 618.5
+128 245 252 3.826 × 10−08 1.530 × 10−10 250.1 618.5
+128 250 257 3.768 × 10−08 1.185 × 10−10 318.0 618.5
+128 255 262 4.096 × 10−08 1.091 × 10−10 375.4 618.5
+Table 3. Td/Tz vs CR for various values of dmax and R = zmax/dmax for k = 3.
+5. Computational results
+5.1. Implementation. We implemented the algorithm described in Section 3.1 using the gcc C compiler
+[GCC19] and the primesieve library for fast prime enumeration [Wal19]. We parallelized by partitioning
+the set of primes p ≤ dmax into sub-intervals [pmin,pmax] of suitable size, with the work distributed across
+jobs that checked all the (d,z) candidates with the largest prime factor p1 |d lying in the assigned interval.
+Each job was run on a separate machine, with local parallelism achieved by distributing the p1 across
+available cores (and for small values of p1 also distributing the p2), as noted in Remarks 3.6. When choosing
+the number of jobs and the sizes of the intervals [pmin,pmax] we use the ρap density estimates derived in
+Section 2.1, as noted in Remark 2.2.
+We used a standard Tonelli–Shanks approach to computing cube roots modulo primes; this involves
+computing a discrete logarithm in the 3-Sylow subgroup of (Z/pZ)×, using O(1) group operations on average,
+and O(1) exponentiations. Hensel lifting was used to compute cube roots modulo prime powers; these were
+precomputed and cached for all prime powers up to min{pmax,√dmax}. For the the values of dmax that we
+used, this precomputation typically takes just a few seconds and the cache size is well under one gigabyte.
+We use Montgomery representation [Mon85] for performing arithmetic in (Z/prZ)×, but switch to standard
+integer representation and use Barrett reduction [Bar87] during CRT enumeration of cube roots of k modulo
+d, and when sieving arithmetic progressions via auxiliary primes.
+For the k of interest, the sets Ad(q) giving constraints modulo the integer q deﬁned in Lemma 3.3 for
+admissible pairs (d,z) were precomputed and cached; again this takes only a few seconds for the largest
+values of k. In order to avoid using arithmetic progressions of modulus larger than zmax we project these
+constraints to residue classes modulo a suitably chosen divisor of q when qd>zmax.
+13
+5.2. Computations. In September 2019 we ran computations for the eleven unresolved k≤ 1000 listed in
+(1.3) on Charity Engine’s crowd-sourced compute grid consisting of approximately 500,000 personal com-
+puters. For this initial search we used zmax = 1017 and dmax = αzmax to search for all solutions to (1.1) with
+min{|x|,|y|,|z|}≤ 1017. This search yielded the solutions for k = 42, k = 165, and k = 906 listed in the
+introduction. We then ran a search for k = 3 using zmax = 1018 and dmax = αzmax/9 and found the solution
+for k = 3 listed in the introduction. These computations involved a total of several hundred core-years
+but were completed in just a few weeks (it is diﬃcult to give more precise estimates of the computational
+costs due to variations in processor speeds and resource availability in a crowd-sourced computation). Sub-
+sequently, over the course of 2020, Charity Engine conducted a search at lower priority for the remaining
+eight candidate values of k, with zmax = 1019 and dmax = zmax/54; this yielded the solution for k = 579 in
+January 2021.
+Remark 5.1. While in principle these searches rule out the existence of any solutions that were not found,
+we are reluctant to make any unconditional claims. Despite putting in place measures to detect failures,
+including counting the primes that were enumerated (these counts can be eﬃciently veriﬁed after the fact),
+there is always the possibility of undetected hardware or software errors, especially on a large network of
+personal computers that typically do not have error correcting memory.
+In order to verify the minimality of the solution we found for k = 3, we ran a separate veriﬁcation
+with zmax equal to 472715493453327032, the absolute value of the z in our solution, and dmax = αzmax.
+This search was run on Google’s Compute Engine [Goo19] and found no solutions other than those already
+known. These computations were run on 8-core (16-vCPU) instances equipped with Intel Xeon processors
+in the Sandybridge, Haswell, and Broadwell families running at 2.0GHz or 2.2GHz. Using 155,579 nodes
+the computation took less than 4 hours and used approximately 120 core-years. We detected errors in 5
+of the 155,579 runs which were corrected upon re-running the computations. Barring the existence of any
+undetected errors, these computations rule out any smaller solutions for k = 3 other than those we now
+know.
+To assess the beneﬁt of the theoretical and algorithmic improvements introduced here, we searched for
+solutions to k = 33 using R = 64, which is close to the optimal choice for dmax in the range [240, 250]. The
+general search strategy we envision is to start with a value of dmax for which all solutions with |z|≤Rdmax
+are known, where R is chosen optimally for dmax. One would then successively double dmax, adjusting R as
+necessary, and run a search using zmax = Rdmax. If one takes care to avoid checking the same admissible
+(d,z) twice, the total time is approximately equal to a single complete search using the ﬁnal values of dmax
+and R (one expects R to be increasing). The ﬁrst dmax = 2n suﬃcient to ﬁnd a solution for k = 33 with this
+strategy is dmax = 247, for which we choose R = 64, yielding zmax = 253. Using 2.8GHz Intel processors in
+the Skylake family, this search ﬁnds the known solution for k = 33 in 107 core-days. The search in [Boo19]
+using zmax = 1016 and dmax = αzmax took 3145 core-days running mostly on 2.6GHz Intel processors in the
+Sandybridge family. After adjusting for the diﬀerence in processor speeds and zmax values, our new approach
+ﬁnds the ﬁrst solution for k = 33 approximately 25 times faster.
+In the future we hope to use this strategy to search for solutions for the seven k ≤ 1000 that remain
+unresolved:
+(5.1) 114, 390, 627, 633, 732, 921, 975.
+An implementation of our algorithm is available at
+https://github.com/AndrewVSutherland/SumsOfThreeCubes.
+References
+[Bar87] Paul Barrett, Implementing the Rivest Shamir and Adleman public key encryption algorithm on a standard digital
+signal processor, Advances in cryptology—CRYPTO ’86 (Santa Barbara, Calif., 1986), Lecture Notes in Comput.
+Sci., vol. 263, Springer, Berlin, 1987, pp. 311–323. MR 907099
+[Boo19] Andrew R. Booker, Cracking the problem with 33, Res. Number Theory 5 (2019), no. 3, Art. 26, 6. MR 3983550
+[Bre95] Andrew Bremner, On sums of three cubes, Number theory (Halifax, NS, 1994), CMS Conf. Proc., vol. 15, Amer.
+Math. Soc., Providence, RI, 1995, pp. 87–91. MR 1353923
+[Cas85] J. W. S. Cassels, A note on the Diophantine equation x3 + y3 + z3 = 3, Math. Comp. 44 (1985), no. 169, 265–266.
+MR 771049
+14
+[CTW12] Jean-Louis Colliot-Th´el`ene and Olivier Wittenberg, Groupe de Brauer et points entiers de deux familles de surfaces
+cubiques aﬃnes, Amer. J. Math. 134 (2012), no. 5, 1303–1327. MR 2975237
+[Cyg19] The Cygwin Authors, Cygwin, 2019, https://cygwin.com.
+[GCC19] The GCC Team, GCC: The GNU Ccompiler Collection, 7.4.0 ed., 2019, https://gcc.gnu.org/.
+[Goo19] Google LLC, Google Compute Engine documentation, 2019, https://cloud.google.com/compute/docs/.
+[Har17] Robert Harron, The shapes of pure cubic ﬁelds, Proc. Amer. Math. Soc. 145 (2017), no. 2, 509–524. MR 3577857
+[HB92] D. R. Heath-Brown, The density of zeros of forms for which weak approximation fails, Math. Comp. 59 (1992),
+no. 200, 613–623. MR 1146835
+[HBLtR93] D. R. Heath-Brown, W. M. Lioen, and H. J. J. te Riele, On solving the Diophantine equation x3 + y3 + z3 = k on
+a vector computer, Math. Comp. 61 (1993), no. 203, 235–244. MR 1202610
+[Hui16] Sander G. Huisman, Newer sums of three cubes, arXiv:1604.07746, 2016.
+[IR90] Kenneth Ireland and Michael Rosen, A classical introduction to modern number theory, second ed., Graduate Texts
+in Mathematics, vol. 84, Springer-Verlag, New York, 1990. MR 1070716
+[Kat15] Ryo Kato, A remark on the Wiener-Ikehara Tauberian theorem, Comment. Math. Univ. St. Pauli 64 (2015), no. 1,
+47–58. MR 3410120
+[Mon85] Peter L. Montgomery, Modular multiplication without trial division, Math. Comp. 44 (1985), no. 170, 519–521.
+MR 777282
+[Mor53] L. J. Mordell, On the integer solutions of the equation x2 + y2 + z2 + 2xyz = n, J. London Math. Soc. 28 (1953),
+500–510. MR 0056619
+[MW55] J. C. P. Miller and M. F. C. Woollett, Solutions of the Diophantine equation x3 + y3 + z3 = k, J. London Math.
+Soc. 30 (1955), 101–110. MR 0067916
+[Par19] The PARI Group, Univ. Bordeaux, PARI/GP version 2.11.2, 2019, available from http://pari.math.u-bordeaux.
+fr/.
+[Wal19] Kim Walisch, primesieve, 2019, https://primesieve.org.
+School of Mathematics, University of Bristol, Woodland Road, Bristol, BS8 1UG, UK
+Email address: andrew.booker@bristol.ac.uk
+Department of Mathematics, Massachusetts Institute of Technology, 77 Mass. Ave., Cambridge, MA 02139,
+USA
+Email address: drew@math.mit.edu
+15

@@ -1,0 +1,42 @@
+======================================================================
+S_p = {k mod p^2 : p is a k-Wall-Sun-Sun prime}
+======================================================================
+p=2: modulus 4, |S_p|=1 classes: [0]
+     class-structure violations in [m,4m): 0
+p=3: modulus 9, |S_p|=3 classes: [0, 4, 5]
+     class-structure violations in [m,4m): 0
+p=5: modulus 25, |S_p|=3 classes: [0, 7, 18]
+     class-structure violations in [m,4m): 0
+p=7: modulus 49, |S_p|=7 classes: [0, 12, 20, 24, 25, 29, 37]
+     class-structure violations in [m,4m): 0
+p=11: modulus 121, |S_p|=11 classes: [0, 5, 18, 19, 24, 43, 78, 97, 102, 103, 116]
+     class-structure violations in [m,4m): 0
+p=13: modulus 169, |S_p|=11 classes: [0, 2, 14, 45, 70, 82, 87, 99, 124, 155, 167]
+     class-structure violations in [m,4m): 0
+
+======================================================================
+Cross-validation vs Chen's data (k=2..1024)
+======================================================================
+p=3: predicted {k : k mod 9 in [0, 4, 5]} vs chen_lists: 1023/1023 agree, 0 violations
+p=5: predicted {k : k mod 25 in [0, 7, 18]} vs chen_lists: 1023/1023 agree, 0 violations
+p=7: predicted {k : k mod 49 in [0, 12, 20, 24, 25, 29, 37]} vs chen_lists: 1023/1023 agree, 0 violations
+p=2: a(k)=2 iff 4|k vs chen_table: 1023/1023 agree, 0 violations
+p=3: a(k)=3 iff (k mod 9 in [0, 4, 5] and 4∤k) vs chen_table: 1023/1023 agree, 0 violations
+Chen's stated set  mod 36: [5, 9, 13, 14, 18, 22, 23, 27, 31]
+derived (=9-rule ∩ 4∤k): [5, 9, 13, 14, 18, 22, 23, 27, 31]  EQUAL=True
+
+======================================================================
+P(k = fixed) is k-WSS for MULTIPLE small p (universal small-prime WSS)
+======================================================================
+  k-WSS primes among {2,3,5,7} = []: 382 values of k
+  k-WSS primes among {2,3,5,7} = [3]: 198 values of k
+  k-WSS primes among {2,3,5,7} = [2]: 130 values of k
+  k-WSS primes among {2,3,5,7} = [7]: 66 values of k
+  k-WSS primes among {2,3,5,7} = [2, 3]: 63 values of k
+  k-WSS primes among {2,3,5,7} = [5]: 55 values of k
+  k-WSS primes among {2,3,5,7} = [3, 7]: 29 values of k
+  k-WSS primes among {2,3,5,7} = [3, 5]: 24 values of k
+  k-WSS primes among {2,3,5,7} = [2, 7]: 22 values of k
+  k-WSS primes among {2,3,5,7} = [2, 5]: 15 values of k
+  k-WSS primes among {2,3,5,7} = [2, 3, 7]: 11 values of k
+  k-WSS primes among {2,3,5,7} = [2, 3, 5]: 10 values of k
