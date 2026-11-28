@@ -11,7 +11,7 @@ import json, sys
 #   d in [1.4815e18, 1.4815e18 + span], R in [3.4, 64]
 K = 627
 D0 = 1481500000000000000
-SPAN = 100_000_000_000          # 1e11 d-values seeded (~700 core-hours at 143k d/s)
+SPAN = 1_000_000_000_000        # 1e12 d-values (~14 h of a 100-user network; extend as consumed)
 TASK = 200_000_000              # 2e8 d per task (~25 min/core)
 RLO, RHI = 3.4, 64.0
 
